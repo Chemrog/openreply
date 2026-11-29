@@ -8,7 +8,7 @@
 # build time — the build has no access to Neon and would fail with P1001.
 
 services:
-  redis:
+  openreply-redis:
     image: redis:7-alpine
     volumes:
       - redisdata:/data
@@ -28,7 +28,7 @@ services:
       CRON_SECRET: ${CRON_SECRET}
       ENCRYPTION_KEY: ${ENCRYPTION_KEY}
       DATABASE_URL: ${DATABASE_URL}
-      REDIS_URL: redis://redis:6379
+      REDIS_URL: redis://openreply-redis:6379
       RESEND_API_KEY: ${RESEND_API_KEY}
       EMAIL_FROM: ${EMAIL_FROM}
       META_GRAPH_API_VERSION: v25.0
@@ -43,7 +43,7 @@ services:
       timeout: 5s
       retries: 10
     depends_on:
-      redis:
+      openreply-redis:
         condition: service_healthy
     ports:
       - "3000:3000"
@@ -54,10 +54,10 @@ services:
     command: npm run worker
     environment:
       DATABASE_URL: ${DATABASE_URL}
-      REDIS_URL: redis://redis:6379
+      REDIS_URL: redis://openreply-redis:6379
       ENCRYPTION_KEY: ${ENCRYPTION_KEY}
     depends_on:
-      redis:
+      openreply-redis:
         condition: service_healthy
       web:
         condition: service_healthy
